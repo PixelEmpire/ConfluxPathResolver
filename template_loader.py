@@ -20,13 +20,20 @@ class TemplateLoader:
             _loaded_files (set): Set of file paths that have already been loaded.
     """
 
-    def __init__(self, template_files: Optional[List[str]] = None, logger: logging.Logger = None):
+    def __init__(self, template_files: Optional[List[str]] = None, template_file: Optional[str] = None, logger: logging.Logger = None):
         """
            Initializes the TemplateLoader with a list of YAML files.
 
             :param template_files: List of YAML file paths to load templates from.
+            :param template_file: Single YAML file path to load templates from (for backward compatibility).
+            :param logger: Logger instance for debugging.
         """
-        self.template_files = template_files or []
+        # Support both template_file (singular) and template_files (plural)
+        if template_file:
+            self.template_files = [template_file]
+        else:
+            self.template_files = template_files or []
+
         self._templates: Dict[str, Template] = {}
         self._raw_data: Dict[str, dict] = {}
         self._loaded_files = set()

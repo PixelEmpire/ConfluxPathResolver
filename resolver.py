@@ -1,4 +1,6 @@
 import os
+import re
+import glob
 import logging
 
 from typing import Dict, Any
@@ -18,6 +20,7 @@ class PathResolver:
         :param loader: An instance of TemplateLoader to load templates.
         :param strict: If True, raises an error if the context is missing required keys.
         :param auto_create_folders: If True, automatically creates folders for resolved paths.
+        :param logger: An optional external logger. If not provided, a default logger is created.
     """
     def __init__(
         self,
@@ -111,6 +114,54 @@ class PathResolver:
         self.logger.info(f"Resolved path: {resolved_path}")
 
         return resolved_path
+
+    def find_versions(self, template_name: str, context: Dict[str, Any], token: str = "version") -> List[Tuple[int, str]]:
+        """
+            Finds the existing paths for every version of a template on disk.
+            The version token (e.g. "v{version:03}") is matched against folders/files that exist,
+            so this follows whatever layout the template defines.
+
+            :param template_name: The name of the template to search.
+            :param context: Context for every token except the version token.
+            :param token: Name of the version token in the pattern.
+            :return: List of (version, path) tuples, newest version first.
+        """
+        template = self.loader.get(template_name)
+        full_context = template.apply_defaults(context)
+        full_context.pop(token, None)
+
+        if self.strict:
+            template.validate_context({**full_context, token: 0})
+
+        # Swap the version token for a marker, fill in the rest, then glob for the marker
+        marker = "__CONFLUX_VERSION__"
+        pattern = re.sub(r"\{" + re.escape(token) + r"(:[^}]*)?\}", marker, template.get_resolved_pattern())
+
+        try:
+            resolved = pattern.format(**full_context)
+        except KeyError as e:
+            raise ResolveError(f"Missing key '{e.args[0]}' in context for template '{template_name}'")
+
+        resolved = expand_env_vars(resolved)
+        if template.root:
+            resolved = os.path.join(template.root, resolved)
+
+        if marker not in resolved:
+            return [(0, resolved)] if os.path.exists(resolved) else []
+
+        # Turn the resolved path into a regex that captures the version number
+        version_regex = re.compile(
+            "^" + re.escape(os.path.normpath(resolved)).replace(re.escape(marker), r"(\d+)") + "$",
+            re.IGNORECASE if os.name == "nt" else 0,
+        )
+
+        versions = []
+        for match in glob.glob(glob.escape(resolved).replace(marker, "*")):
+            parsed = version_regex.match(os.path.normpath(match))
+            if parsed:
+                versions.append((int(parsed.group(1)), match))
+
+        return sorted(versions, key=lambda item: item[0], reverse=True)
 
     def resolve_from_dict(self, pattern: str, context: Dict[str, Any]) -> str:
         """
