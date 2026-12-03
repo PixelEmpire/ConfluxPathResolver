@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "conflux-path-resolver"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Template-driven path resolution for production pipelines"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -15,13 +15,13 @@ dependencies = ["PyYAML>=5.1"]
 test = ["pytest>=7"]
 
 [project.scripts]
-conflux-resolve = "resolve_path:main"
+conflux-resolve = "conflux_path_resolver.cli:main"
 
 [tool.setuptools]
-py-modules = [
-    "context", "exceptions", "hooks", "resolve_path",
-    "resolver", "resolver_utils", "roots", "schema", "template", "template_loader",
-]
+packages = ["conflux_path_resolver"]
+
+[tool.setuptools.dynamic]
+version = { attr = "conflux_path_resolver.__version__" }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

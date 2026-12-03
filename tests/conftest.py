@@ -2,8 +2,8 @@ import textwrap
 
 import pytest
 
-from resolver import PathResolver
-from template_loader import TemplateLoader
+from conflux_path_resolver.resolver import PathResolver
+from conflux_path_resolver.template_loader import TemplateLoader
 
 
 @pytest.fixture

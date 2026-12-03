@@ -70,7 +70,7 @@ anything that only works on one platform. The [README](README.md) explains how t
 | **Code style** | Follow the style already used in the project and PEP 8. |
 | **Docstrings** | Document public classes, methods and modules. The project uses the `:param name:` / `:return:` / `:raises:` style. |
 | **Tests** | Use pytest. Put tests in `tests/test_*.py`, and reuse the fixtures in `tests/conftest.py` (`write_templates`, `make_resolver`) to build templates from YAML text. Cover both the success path and the error path. |
-| **Errors** | Raise the specific exceptions from `exceptions.py` rather than a bare `Exception`, and add a test for each one. |
+| **Errors** | Raise the specific exceptions from `conflux_path_resolver/exceptions.py` rather than a bare `Exception`, and add a test for each one. |
 | **Documentation** | The README is the reference documentation. If your change alters behaviour, update the matching section, and check that any example you add actually runs. |
 | **Dependencies** | The library depends only on PyYAML. Please discuss any new runtime dependency in an issue first. |
 

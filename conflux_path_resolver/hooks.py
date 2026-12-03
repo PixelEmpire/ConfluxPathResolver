@@ -1,7 +1,7 @@
 # hooks.py
 import importlib
 from typing import Callable, Dict, List, Any
-from exceptions import HookExecutionError
+from .exceptions import HookExecutionError
 
 
 class HookManager:

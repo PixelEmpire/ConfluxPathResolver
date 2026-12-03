@@ -4,10 +4,10 @@ import os
 import re
 import string
 from typing import Dict, Optional, List, Any
-from exceptions import InvalidTemplateError, ContextValidationError, SchemaValidationError
-from schema import TokenSchema
-from exceptions import UnsetEnvironmentVariableError
-from resolver_utils import (
+from .exceptions import InvalidTemplateError, ContextValidationError, SchemaValidationError
+from .schema import TokenSchema
+from .exceptions import UnsetEnvironmentVariableError
+from .resolver_utils import (
     extract_tokens, check_context_values, expand_pattern_env, find_unset_env_vars, glob_to_regex, is_path_token,
 )
 

@@ -6,7 +6,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import yaml
 
-from exceptions import RootMapError
+from .exceptions import RootMapError
 
 PLATFORMS = ("windows", "linux", "darwin")
 

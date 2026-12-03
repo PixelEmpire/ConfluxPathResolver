@@ -56,8 +56,7 @@ shot_workfile:
 ```
 
 ```python
-from resolver import PathResolver
-from template_loader import TemplateLoader
+from conflux_path_resolver import PathResolver, TemplateLoader
 
 resolver = PathResolver(TemplateLoader(["templates.yaml"]))
 
@@ -116,11 +115,23 @@ cd ConfluxPathResolver
 pip install -e .
 ```
 
-This also installs the `conflux-resolve` command (see [Command line](#command-line)). For development add the
-test dependencies: `pip install -e ".[test]"`.
+This installs the `conflux_path_resolver` package and the `conflux-resolve` command (see
+[Command line](#command-line)). For development add the test dependencies: `pip install -e ".[test]"`. Check the
+install with:
 
-> The code currently lives in flat modules at the repository root, so examples import them directly
-> (`from resolver import PathResolver`). There is no `conflux_path_resolver` package yet.
+```bash
+conflux-resolve --version
+python -c "import conflux_path_resolver; print(conflux_path_resolver.__version__)"
+```
+
+Everything public is importable from the package root:
+
+```python
+from conflux_path_resolver import PathResolver, TemplateLoader, RootMap, TokenSchema, HookManager
+from conflux_path_resolver import ResolveError, ParseError   # and the other exceptions
+```
+
+The shipped `templates/` and `examples/` folders are part of the repository, not of the installed package.
 
 ## Core concepts
 
@@ -211,8 +222,7 @@ shot_output:
 **2. Load the templates and create a resolver:**
 
 ```python
-from resolver import PathResolver
-from template_loader import TemplateLoader
+from conflux_path_resolver import PathResolver, TemplateLoader
 
 loader = TemplateLoader(["templates.yaml"])      # a list of YAML files
 resolver = PathResolver(loader)                  # strict by default
@@ -383,7 +393,7 @@ roots:
 ```
 
 ```python
-from roots import RootMap
+from conflux_path_resolver import RootMap
 
 resolver = PathResolver(loader, roots=RootMap.from_file("roots.yaml"))
 
@@ -606,24 +616,58 @@ pattern is returned unchanged.
 
 ## Command line
 
+`conflux-resolve` is installed with the package (`python -m conflux_path_resolver` runs the same thing without relying
+on your `PATH`). It has one subcommand for each thing the library does:
+
+| Subcommand | Does | Prints |
+|---|---|---|
+| `resolve` | Builds a path from a template and context. | The path. |
+| `parse` | Turns a path back into its context. | JSON. |
+| `find` | Finds which template a path belongs to. | JSON. |
+| `versions` | Lists the versions that exist on disk. | One path per line, newest first. |
+| `translate` | Rewrites a path for another platform. | The path. |
+
 ```bash
-python resolve_path.py \
-  --template shot_output \
-  --templates templates.yaml \
-  --data '{"project_root":"/mnt/projects/dragonfire","sequence":"SQ001","shot":"SH010","version":4}'
+# resolve
+conflux-resolve resolve --template shot_workfile   --templates templates/base.yaml templates/shots.yaml --roots templates/roots.yaml   --data "root=projects project=dragonfire sequence=SQ001 shot=SH010 task=comp version=004"
+
+# parse a path back into a context, or find its template
+conflux-resolve parse --template shot_workfile --templates templates/base.yaml templates/shots.yaml   --path /mnt/projects/dragonfire/sequences/SQ001/SH010/work/comp/SH010_comp_v004.nk
+conflux-resolve find --templates templates/base.yaml templates/shots.yaml --path /mnt/projects/dragonfire/sequences/SQ001/SH010/work/comp/SH010_comp_v004.nk
+
+# the newest version on disk
+conflux-resolve versions --latest --template shot_workfile --templates templates/base.yaml templates/shots.yaml   --data "root=/mnt/projects project=dragonfire sequence=SQ001 shot=SH010 task=comp"
+
+# a Windows path as seen from Linux
+conflux-resolve translate --roots templates/roots.yaml --to linux --path "Z:/projects/dragonfire/a.nk"
 ```
 
-After `pip install -e .` the same command is available as `conflux-resolve`.
+Leaving out the subcommand is the same as `resolve`, so `conflux-resolve --template ... --templates ... --data ...`
+from earlier versions still works.
 
-| Option | Meaning |
-|---|---|
-| `--template NAME` | The template to resolve. Required. |
-| `--templates FILE [FILE ...]` | One or more template YAML files. Required. |
-| `--data VALUE` | The context: a JSON file, a JSON string, or space-separated `key=value` pairs. Required. |
-| `--strict` | Turn on strict validation. The CLI is non-strict by default. |
-| `--roots FILE` | A roots YAML file ([Roots and platforms](#roots-and-platforms)). |
+**Options**
 
-The resolved path is logged at `INFO` level. The exit code is `1` on any error.
+| Option | Used by | Meaning |
+|---|---|---|
+| `--template NAME` | `resolve`, `parse`, `versions` | The template to use. Required. |
+| `--templates FILE [FILE ...]` | all except `translate` | One or more template YAML files. |
+| `--data VALUE` | `resolve`, `versions` | The context: a JSON file, a JSON string, or space-separated `key=value` pairs. Required. |
+| `--path PATH` | `parse`, `find`, `translate` | The path to work on. Required. |
+| `--roots FILE` | all | A roots YAML file ([Roots and platforms](#roots-and-platforms)). Required by `translate`. |
+| `--strict` | all | Turn on strict validation. The CLI is non-strict by default. |
+| `--all` | `find` | List every matching template, best match first, instead of just the best. |
+| `--latest` | `versions` | Print only the newest version's path. Exits `1` if there are none. |
+| `--token NAME` | `versions` | The version token's name (default `version`). |
+| `--to PLATFORM` | `translate` | `windows`, `linux` or `darwin` (default: this machine). |
+| `--verbose` | all | Show the library's debug log and full tracebacks on errors. |
+| `--version` | | Print the version and exit. |
+
+Results are the only thing printed to **stdout**, so they can be used directly in scripts, for example
+`NEWEST=$(conflux-resolve versions --latest ...)`. Errors go to **stderr** and the exit code is `1`. That includes a
+`parse` or `find` with no match.
+
+> Put `--path` before or after `--templates`, either works. Quote a `--data` value that contains spaces
+> (`--data "root=/r shot=A"`) so that it arrives as one argument.
 
 ## API reference
 
@@ -667,13 +711,13 @@ The resolved path is logged at `INFO` level. The exit code is `1` on any error.
 
 ### Other
 
-- `Context` (`context.py`) is a small dictionary wrapper with dot-notation access (`ctx.get("shot.name")`).
+- `Context` (`conflux_path_resolver/context.py`) is a small dictionary wrapper with dot-notation access (`ctx.get("shot.name")`).
   The resolver itself works on plain dictionaries and does not use it.
-- `resolver_utils` holds the helpers (`extract_tokens`, `expand_wildcards`, `pad_frame`, and so on).
+- `conflux_path_resolver.resolver_utils` holds the helpers (`extract_tokens`, `expand_wildcards`, `pad_frame`, and so on).
 
 ## Errors
 
-All exceptions live in `exceptions.py`.
+All exceptions live in `conflux_path_resolver/exceptions.py` and are importable from `conflux_path_resolver`.
 
 | Exception | Raised when |
 |---|---|
@@ -734,16 +778,19 @@ file name on the same convention. To change it, edit that one rule: `'\d{4}'` fo
 
 ```plaintext
 ConfluxPathResolver/
-├── resolver.py              # PathResolver: resolve, parse, find, translate
-├── template_loader.py       # TemplateLoader: reads YAML, resolves inheritance
-├── template.py              # Template: pattern, defaults, validation, matching
-├── schema.py                # TokenSchema: per-token rules
-├── roots.py                 # RootMap: named roots and platform translation
-├── hooks.py                 # HookManager
-├── resolver_utils.py        # Token, wildcard, environment and safety helpers
-├── context.py               # Context: dot-notation dictionary wrapper
-├── exceptions.py            # All exception classes
-├── resolve_path.py          # Command line interface
+├── conflux_path_resolver/   # The installable package
+│   ├── __init__.py          # Public API and __version__
+│   ├── __main__.py          # python -m conflux_path_resolver
+│   ├── cli.py               # Command line interface (conflux-resolve and its subcommands)
+│   ├── resolver.py          # PathResolver: resolve, parse, find, translate
+│   ├── template_loader.py   # TemplateLoader: reads YAML, resolves inheritance
+│   ├── template.py          # Template: pattern, defaults, validation, matching
+│   ├── schema.py            # TokenSchema: per-token rules
+│   ├── roots.py             # RootMap: named roots and platform translation
+│   ├── hooks.py             # HookManager
+│   ├── resolver_utils.py    # Token, wildcard, environment and safety helpers
+│   ├── context.py           # Context: dot-notation dictionary wrapper
+│   └── exceptions.py        # All exception classes
 ├── templates/               # Shipped example templates and an example roots file
 ├── examples/run_resolver.py # Runnable example
 ├── tests/                   # Test suite

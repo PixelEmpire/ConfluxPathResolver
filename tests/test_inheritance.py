@@ -1,7 +1,7 @@
 import pytest
 
-from exceptions import InvalidTemplateError, TemplateNotFoundError
-from template_loader import TemplateLoader
+from conflux_path_resolver.exceptions import InvalidTemplateError, TemplateNotFoundError
+from conflux_path_resolver.template_loader import TemplateLoader
 
 CHAIN = """
 base:

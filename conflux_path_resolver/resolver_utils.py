@@ -6,7 +6,7 @@ import re
 import string
 from typing import Any, Dict, Iterable, List, Tuple
 
-from exceptions import UnsafeContextValueError, UnsetEnvironmentVariableError
+from .exceptions import UnsafeContextValueError, UnsetEnvironmentVariableError
 
 
 def expand_env_vars(path: str) -> str:

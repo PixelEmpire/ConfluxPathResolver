@@ -9,11 +9,9 @@ import os
 import sys
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-sys.path.insert(0, REPO_ROOT)  # lets the example run without `pip install`
+sys.path.insert(0, REPO_ROOT)  # lets the example run from a checkout without `pip install`
 
-from resolver import PathResolver  # noqa: E402
-from roots import RootMap  # noqa: E402
-from template_loader import TemplateLoader  # noqa: E402
+from conflux_path_resolver import PathResolver, RootMap, TemplateLoader  # noqa: E402
 
 TEMPLATES_DIR = os.path.join(REPO_ROOT, "templates")
 

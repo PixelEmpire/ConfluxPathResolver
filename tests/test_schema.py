@@ -1,9 +1,9 @@
 import pytest
 
-from exceptions import ContextValidationError, InvalidTemplateError, ParseError, SchemaValidationError
-from schema import TokenSchema
-from template import Template
-from template_loader import TemplateLoader
+from conflux_path_resolver.exceptions import ContextValidationError, InvalidTemplateError, ParseError, SchemaValidationError
+from conflux_path_resolver.schema import TokenSchema
+from conflux_path_resolver.template import Template
+from conflux_path_resolver.template_loader import TemplateLoader
 
 # Single-quoted YAML keeps backslashes in regexes literal.
 SHOT = r"""

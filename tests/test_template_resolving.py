@@ -1,9 +1,9 @@
 # test_template_resolving.py
 import os
 import pytest
-from template_loader import TemplateLoader
-from resolver import PathResolver
-from exceptions import TemplateNotFoundError, ContextValidationError
+from conflux_path_resolver.template_loader import TemplateLoader
+from conflux_path_resolver.resolver import PathResolver
+from conflux_path_resolver.exceptions import TemplateNotFoundError, ContextValidationError
 
 # This is a test file for the PathResolver class
 # It tests the path resolution functionality using various templates and contexts.

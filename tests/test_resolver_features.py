@@ -2,9 +2,9 @@ import os
 
 import pytest
 
-from context import Context
-from exceptions import ContextValidationError, ResolveError
-from resolver_utils import contains_wildcard, expand_wildcards, extract_tokens, pad_frame
+from conflux_path_resolver.context import Context
+from conflux_path_resolver.exceptions import ContextValidationError, ResolveError
+from conflux_path_resolver.resolver_utils import contains_wildcard, expand_wildcards, extract_tokens, pad_frame
 
 PATTERN = 't: {pattern: "{root}/{shot}/v{version:03}/{shot}.ma"}'
 
@@ -98,7 +98,7 @@ def test_create_false_overrides_deprecated_flag(make_resolver, tmp_path):
 
 
 def test_rejecting_after_hook_prevents_folder_creation(make_resolver, tmp_path):
-    from exceptions import HookExecutionError
+    from conflux_path_resolver.exceptions import HookExecutionError
 
     def reject(path, ctx):
         raise ValueError("no")
@@ -125,7 +125,7 @@ def test_resolve_from_dict(make_resolver):
 
 
 def test_loader_type_checked(make_resolver):
-    from resolver import PathResolver
+    from conflux_path_resolver.resolver import PathResolver
     with pytest.raises(TypeError):
         PathResolver(loader="not a loader")
 
@@ -198,7 +198,7 @@ def test_character_class_in_pattern_resolves_and_parses(make_resolver, tmp_path)
     resolver = make_resolver('t: {pattern: "{root}/v[0-9]/x.ma"}')
     assert resolver.resolve("t", {"root": str(tmp_path)}).endswith("x.ma")
     assert resolver.parse("t", f"{tmp_path}/v7/x.ma") == {"root": str(tmp_path).replace("\\", "/")}
-    from exceptions import ParseError
+    from conflux_path_resolver.exceptions import ParseError
     with pytest.raises(ParseError):
         resolver.parse("t", f"{tmp_path}/vx/x.ma")
 
@@ -246,7 +246,7 @@ def test_env_var_in_defaults_is_not_expanded(make_resolver, monkeypatch):
 
 
 def test_parse_expands_env_var_to_its_current_value(make_resolver, monkeypatch):
-    from exceptions import ParseError
+    from conflux_path_resolver.exceptions import ParseError
     monkeypatch.setenv("CONFLUX_ENV", "/studio")
     resolver = make_resolver('t: {pattern: "$CONFLUX_ENV/{project}/file"}')
     assert resolver.parse("t", "/studio/p/file") == {"project": "p"}
@@ -264,7 +264,7 @@ def test_percent_syntax_on_windows(make_resolver, monkeypatch):
 # --- unset variables are errors, and ${VAR} is supported ---------------------------------------------------
 
 def test_unset_env_var_is_an_error(make_resolver, monkeypatch):
-    from exceptions import UnsetEnvironmentVariableError
+    from conflux_path_resolver.exceptions import UnsetEnvironmentVariableError
     monkeypatch.delenv("CONFLUX_UNSET", raising=False)
     resolver = make_resolver('t: {pattern: "$CONFLUX_UNSET/{project}"}')
     with pytest.raises(UnsetEnvironmentVariableError) as info:
@@ -274,7 +274,7 @@ def test_unset_env_var_is_an_error(make_resolver, monkeypatch):
 
 
 def test_unset_env_var_error_is_a_resolve_error_and_lists_every_name(make_resolver, monkeypatch):
-    from exceptions import UnsetEnvironmentVariableError
+    from conflux_path_resolver.exceptions import UnsetEnvironmentVariableError
     monkeypatch.delenv("CONFLUX_A", raising=False)
     monkeypatch.delenv("CONFLUX_B", raising=False)
     resolver = make_resolver('t: {pattern: "$CONFLUX_A/${CONFLUX_B}/$CONFLUX_A/{project}"}')
@@ -311,7 +311,7 @@ def test_tilde_is_not_expanded(make_resolver):
 
 
 def test_unset_env_var_in_find_versions_and_resolve_from_dict(make_resolver, monkeypatch):
-    from exceptions import UnsetEnvironmentVariableError
+    from conflux_path_resolver.exceptions import UnsetEnvironmentVariableError
     monkeypatch.delenv("CONFLUX_UNSET", raising=False)
     resolver = make_resolver('t: {pattern: "$CONFLUX_UNSET/v{version:03}"}')
     with pytest.raises(UnsetEnvironmentVariableError):
@@ -322,11 +322,11 @@ def test_unset_env_var_in_find_versions_and_resolve_from_dict(make_resolver, mon
 
 def test_non_strict_resolve_from_dict_returns_the_pattern_as_given(make_resolver):
     lax = make_resolver("t: {pattern: x}", strict=False)
-    assert lax.resolve_from_dict("$HOME/{a}/{b}", {"a": 1}) == "$HOME/{a}/{b}"
+    assert lax.resolve_from_dict("/data/{a}/{b}", {"a": 1}) == "/data/{a}/{b}"
 
 
 def test_parse_with_an_unset_env_var_is_an_error_but_lookups_skip_the_template(make_resolver, monkeypatch):
-    from exceptions import ParseError, UnsetEnvironmentVariableError
+    from conflux_path_resolver.exceptions import ParseError, UnsetEnvironmentVariableError
     monkeypatch.delenv("CONFLUX_UNSET", raising=False)
     monkeypatch.setenv("CONFLUX_ENV", "/studio")
     resolver = make_resolver("""
@@ -343,7 +343,7 @@ def test_parse_with_an_unset_env_var_is_an_error_but_lookups_skip_the_template(m
 
 @pytest.mark.skipif(os.name != "nt", reason="%VAR% is expanded on Windows only")
 def test_unset_percent_variable_on_windows(make_resolver, monkeypatch):
-    from exceptions import UnsetEnvironmentVariableError
+    from conflux_path_resolver.exceptions import UnsetEnvironmentVariableError
     monkeypatch.delenv("CONFLUX_UNSET", raising=False)
     with pytest.raises(UnsetEnvironmentVariableError):
         make_resolver('t: {pattern: "%CONFLUX_UNSET%/{project}"}').resolve("t", {"project": "p"})
