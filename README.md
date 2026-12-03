@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="Conflux_Path_Resolver_Logo.png" alt="ConfluxPathResolver" width="360">
+  <img src="https://raw.githubusercontent.com/PixelEmpire/ConfluxPathResolver/main/Conflux_Path_Resolver_Logo.png" alt="ConfluxPathResolver" width="360">
 </p>
 
 <h1 align="center">ConfluxPathResolver</h1>
@@ -256,7 +256,7 @@ resolver.parse("shot_output", path)
 resolver.resolve("shot_output", context, create=True)
 ```
 
-A runnable script using the shipped templates, hooks and roots is in [examples/run_resolver.py](examples/run_resolver.py).
+A runnable script using the shipped templates, hooks and roots is in [examples/run_resolver.py](https://github.com/PixelEmpire/ConfluxPathResolver/blob/main/examples/run_resolver.py).
 
 ## Writing templates
 
@@ -424,9 +424,9 @@ To work for another platform than the one you run on (say, preparing paths for a
 
 `RootMap` can also be used on its own: `local(name)`, `names()`, `translate(path, to)`, `to_logical(path)`.
 
-A ready-made file to copy is [`templates/roots.yaml`](templates/roots.yaml): a `projects` root mounted on all three
+A ready-made file to copy is [`templates/roots.yaml`](https://github.com/PixelEmpire/ConfluxPathResolver/blob/main/templates/roots.yaml): a `projects` root mounted on all three
 platforms and a `renders` root with a UNC path and no macOS mount. Its paths are placeholders for your own storage.
-[`examples/run_resolver.py`](examples/run_resolver.py) uses it to resolve one context on three platforms, parse a
+[`examples/run_resolver.py`](https://github.com/PixelEmpire/ConfluxPathResolver/blob/main/examples/run_resolver.py) uses it to resolve one context on three platforms, parse a
 Windows path on "Linux", and translate it.
 
 ### Parsing paths
@@ -734,7 +734,7 @@ All exceptions live in `conflux_path_resolver/exceptions.py` and are importable 
 
 ## Shipped templates
 
-[`templates/`](templates) is a working starting point for a shot and asset pipeline:
+[`templates/`](https://github.com/PixelEmpire/ConfluxPathResolver/tree/main/templates) is a working starting point for a shot and asset pipeline:
 
 | File | Contents |
 |---|---|
@@ -814,6 +814,6 @@ CI runs it on Linux and Windows for Python 3.9 to 3.13.
 ## Contributing and license
 
 Contributions are welcome. Please fork the repository and open a pull request, and see
-[CONTRIBUTING.md](CONTRIBUTING.md) for the guidelines. Bug reports and feature requests go in the issue tracker.
+[CONTRIBUTING.md](https://github.com/PixelEmpire/ConfluxPathResolver/blob/main/CONTRIBUTING.md) for the guidelines. Bug reports and feature requests go in the issue tracker.
 
-Released under the MIT License. See [LICENSE](LICENSE).
+Released under the MIT License. See [LICENSE](https://github.com/PixelEmpire/ConfluxPathResolver/blob/main/LICENSE).
