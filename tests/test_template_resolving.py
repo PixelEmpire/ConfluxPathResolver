@@ -3,6 +3,7 @@ import os
 import pytest
 from template_loader import TemplateLoader
 from resolver import PathResolver
+from exceptions import TemplateNotFoundError, ContextValidationError
 
 # This is a test file for the PathResolver class
 # It tests the path resolution functionality using various templates and contexts.
@@ -73,7 +74,7 @@ def common_context():
         "task": "comp",
         "version": "004",
         "ext": "exr"
-    }, "Z:/projects/dragonfire/sequences/SQ001/SH010/render/comp/SH010_comp_v004.####.exr")
+    }, "Z:/projects/dragonfire/sequences/SQ001/SH010/render/comp/SH010_comp_v004/SH010_comp_v004.####.exr")
 
 ])
 
@@ -85,11 +86,11 @@ def test_path_resolver(resolver, template_name, context, expected):
     assert resolved_path == expected, f"Expected {expected}, but got {resolved_path}"
 
 def test_invalid_template_name(resolver):
-    with pytest.raises(KeyError):
+    with pytest.raises(TemplateNotFoundError):
         resolver.resolve("non_existent_template", {})
 
 def test_invalid_context(resolver):
-    with pytest.raises(KeyError):
+    with pytest.raises(ContextValidationError):
         resolver.resolve("shot_workfile", {"root": "Z:/projects"})
 
 def test_shot_workfile_resolves(resolver, common_context):
