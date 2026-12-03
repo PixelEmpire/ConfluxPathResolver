@@ -36,10 +36,10 @@ class HookManager:
         :param func: The function to unregister
         """
         if phase == "before":
-            if name in self._before_hooks:
+            if func in self._before_hooks.get(name, []):
                 self._before_hooks[name].remove(func)
         elif phase == "after":
-            if name in self._after_hooks:
+            if func in self._after_hooks.get(name, []):
                 self._after_hooks[name].remove(func)
         else:
             raise ValueError(f"Invalid hook type '{phase}'")
@@ -55,7 +55,7 @@ class HookManager:
             try:
                 func(data)
             except Exception as e:
-                raise HookExecutionError(f"Before hook '{name}' failed: {e}")
+                raise HookExecutionError(f"Before hook '{name}' failed: {e}") from e
 
     def run_after(self, name: str, path: str, context: Dict[str, Any]):
         """
@@ -69,7 +69,7 @@ class HookManager:
             try:
                 func(path, context)
             except Exception as e:
-                raise HookExecutionError(f"After hook '{name}' failed: {e}")
+                raise HookExecutionError(f"After hook '{name}' failed: {e}") from e
 
     def load_from_dict(self, data: Dict[str, Any]):
         """

@@ -5,6 +5,8 @@ import logging
 from typing import Dict, Any
 from resolver import PathResolver
 from template_loader import TemplateLoader
+from roots import RootMap
+from exceptions import RootMapError
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 
@@ -19,7 +21,7 @@ def parse_context_arg(data_arg: str) -> Dict[str, Any]:
         :raises ValueError: If the input format is invalid.
     """
     if os.path.isfile(data_arg):
-        with open(data_arg, 'r') as f:
+        with open(data_arg, 'r', encoding='utf-8') as f:
             return json.load(f)
 
     try:
@@ -51,6 +53,7 @@ def main():
     parser.add_argument("--templates", nargs="+", required=True, help="List of template files.")
     parser.add_argument("--data", required=True, help="Context data (JSON file, JSON string, or key=value pairs).")
     parser.add_argument("--strict", action="store_true", help="Enable strict mode.")
+    parser.add_argument("--roots", help="YAML file mapping root names to per-platform paths.")
     args = parser.parse_args()
 
     try:
@@ -60,8 +63,14 @@ def main():
         logging.error(f"Error: {e}")
         exit(1)
 
+    try:
+        roots = RootMap.from_file(args.roots) if args.roots else None
+    except RootMapError as e:
+        logging.error(f"Error: {e}")
+        exit(1)
+
     loader = TemplateLoader(args.templates)
-    resolver = PathResolver(loader=loader, strict=args.strict)
+    resolver = PathResolver(loader=loader, strict=args.strict, roots=roots)
 
     try:
         resolved_path = resolver.resolve(args.template, context)

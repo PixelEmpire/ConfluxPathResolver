@@ -2,5 +2,9 @@ base:
   pattern: "{root}/{project}"
   defaults:
     root: /mnt/projects
+  # Rules for every template that inherits from base (schemas merge down the chain, per token).
+  schema:
+    project: {regex: '[A-Za-z0-9][A-Za-z0-9_-]*'}
+    version: {regex: '\d{3,}'}   # zero-padded, at least three digits: 001, 012, 1000
   metadata:
     type: base
