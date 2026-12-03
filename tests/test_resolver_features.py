@@ -322,7 +322,7 @@ def test_unset_env_var_in_find_versions_and_resolve_from_dict(make_resolver, mon
 
 def test_non_strict_resolve_from_dict_returns_the_pattern_as_given(make_resolver):
     lax = make_resolver("t: {pattern: x}", strict=False)
-    assert lax.resolve_from_dict("$HOME/{a}/{b}", {"a": 1}) == "$HOME/{a}/{b}"
+    assert lax.resolve_from_dict("/data/{a}/{b}", {"a": 1}) == "/data/{a}/{b}"
 
 
 def test_parse_with_an_unset_env_var_is_an_error_but_lookups_skip_the_template(make_resolver, monkeypatch):
