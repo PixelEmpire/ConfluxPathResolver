@@ -3,7 +3,7 @@
 import re
 from typing import Any, Dict, List, Optional, Tuple
 
-from exceptions import InvalidTemplateError
+from .exceptions import InvalidTemplateError
 
 _KEYS = {"type", "enum", "regex", "min", "max"}
 _TYPES = {"str", "int"}

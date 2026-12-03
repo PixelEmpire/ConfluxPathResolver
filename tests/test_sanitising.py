@@ -1,8 +1,8 @@
 import pytest
 
-from exceptions import ContextValidationError, InvalidTemplateError, ResolveError, UnsafeContextValueError
-from resolver_utils import check_context_values, extract_tokens, is_path_token
-from template import Template
+from conflux_path_resolver.exceptions import ContextValidationError, InvalidTemplateError, ResolveError, UnsafeContextValueError
+from conflux_path_resolver.resolver_utils import check_context_values, extract_tokens, is_path_token
+from conflux_path_resolver.template import Template
 
 PATTERN = 't: {pattern: "{root}/{shot}/{task}.ma"}'
 
@@ -130,7 +130,7 @@ def test_strict_mode_now_catches_missing_token_with_spec(make_resolver):
 
 
 def test_malformed_pattern_is_an_invalid_template(write_templates):
-    from template_loader import TemplateLoader
+    from conflux_path_resolver.template_loader import TemplateLoader
     with pytest.raises(InvalidTemplateError):
         TemplateLoader([write_templates('t: {pattern: "{root"}')])
     with pytest.raises(InvalidTemplateError):

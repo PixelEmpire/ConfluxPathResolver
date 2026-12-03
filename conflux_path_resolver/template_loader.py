@@ -4,8 +4,8 @@ import os
 import yaml
 import logging
 from typing import Dict, List, Optional
-from template import Template
-from exceptions import InvalidTemplateError, TemplateNotFoundError
+from .template import Template
+from .exceptions import InvalidTemplateError, TemplateNotFoundError
 
 
 class TemplateLoader:

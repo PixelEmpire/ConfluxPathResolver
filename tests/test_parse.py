@@ -2,8 +2,8 @@ import os
 
 import pytest
 
-from exceptions import ParseError, TemplateNotFoundError
-from template import Template
+from conflux_path_resolver.exceptions import ParseError, TemplateNotFoundError
+from conflux_path_resolver.template import Template
 
 SHOT = 'shot: {pattern: "{root}/{shot}/v{version:03}/{shot}.{frame:04d}.exr"}'
 
@@ -102,7 +102,7 @@ def test_parse_wrong_template_or_path(make_resolver):
 
 
 def test_parse_error_is_a_resolve_error(make_resolver):
-    from exceptions import ResolveError
+    from conflux_path_resolver.exceptions import ResolveError
     with pytest.raises(ResolveError):
         make_resolver(SHOT).parse("shot", "/nope")
 
@@ -132,8 +132,8 @@ def test_find_template_no_match(make_resolver):
 @pytest.fixture
 def shipped():
     import logging
-    from resolver import PathResolver
-    from template_loader import TemplateLoader
+    from conflux_path_resolver.resolver import PathResolver
+    from conflux_path_resolver.template_loader import TemplateLoader
     base = os.path.join(os.path.dirname(__file__), "..", "templates")
     quiet = logging.getLogger("conflux.tests")
     loader = TemplateLoader([os.path.join(base, n) for n in ("base.yaml", "assets.yaml", "shots.yaml")], logger=quiet)

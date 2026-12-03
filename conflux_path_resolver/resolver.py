@@ -5,15 +5,15 @@ import logging
 import warnings
 
 from typing import Dict, Any, List, Optional, Tuple
-from template_loader import TemplateLoader
-from exceptions import ResolveError, ParseError
-from resolver_utils import (
+from .template_loader import TemplateLoader
+from .exceptions import ResolveError, ParseError
+from .resolver_utils import (
     expand_pattern_env, expand_wildcards, extract_tokens, check_context_values, render_pattern,
     is_path_token,
 )
-from hooks import HookManager
-from roots import RootMap
-from exceptions import RootMapError, UnsetEnvironmentVariableError
+from .hooks import HookManager
+from .roots import RootMap
+from .exceptions import RootMapError, UnsetEnvironmentVariableError
 
 
 class PathResolver:

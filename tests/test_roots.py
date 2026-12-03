@@ -4,11 +4,11 @@ import sys
 
 import pytest
 
-import resolve_path
-from exceptions import RootMapError, UnsafeContextValueError
-from resolver import PathResolver
-from roots import RootMap, current_platform, normalise
-from template_loader import TemplateLoader
+from conflux_path_resolver import cli
+from conflux_path_resolver.exceptions import RootMapError, UnsafeContextValueError
+from conflux_path_resolver.resolver import PathResolver
+from conflux_path_resolver.roots import RootMap, current_platform, normalise
+from conflux_path_resolver.template_loader import TemplateLoader
 
 ROOTS = {
     "projects": {"windows": "Z:/projects", "linux": "/mnt/projects", "darwin": "/Volumes/projects"},
@@ -257,24 +257,21 @@ def test_roots_must_be_a_root_map(write_templates):
 
 # --- CLI --------------------------------------------------------------------------------------------------
 
-def test_cli_roots_option(monkeypatch, write_templates, tmp_path, caplog):
+def test_cli_roots_option(write_templates, tmp_path, capsys):
     import yaml
     roots_file = tmp_path / "roots.yaml"
     roots_file.write_text(yaml.safe_dump({"roots": {"projects": {p: "/studio/projects" for p in ("windows", "linux", "darwin")}}}))
-    monkeypatch.setattr(sys, "argv", [
-        "resolve_path.py", "--template", "t", "--templates", write_templates(TEMPLATES),
+    cli.main([
+        "--template", "t", "--templates", write_templates(TEMPLATES),
         "--roots", str(roots_file), "--data", json.dumps({**CTX, "root": "projects"}),
     ])
-    with caplog.at_level(logging.INFO):
-        resolve_path.main()
-    assert "/studio/projects/dragonfire/SH010/work.ma" in caplog.text
+    assert "/studio/projects/dragonfire/SH010/work.ma" in capsys.readouterr().out
 
 
-def test_cli_bad_roots_file_exits(monkeypatch, write_templates, tmp_path):
-    monkeypatch.setattr(sys, "argv", [
-        "resolve_path.py", "--template", "t", "--templates", write_templates(TEMPLATES),
-        "--roots", str(tmp_path / "nope.yaml"), "--data", "a=1",
-    ])
+def test_cli_bad_roots_file_exits(write_templates, tmp_path):
     with pytest.raises(SystemExit) as info:
-        resolve_path.main()
+        cli.main([
+            "--template", "t", "--templates", write_templates(TEMPLATES),
+            "--roots", str(tmp_path / "nope.yaml"), "--data", "a=1",
+        ])
     assert info.value.code == 1

@@ -1,7 +1,7 @@
 import pytest
 
-from exceptions import HookExecutionError
-from hooks import HookManager
+from conflux_path_resolver.exceptions import HookExecutionError
+from conflux_path_resolver.hooks import HookManager
 
 
 def test_before_hook_can_modify_context(make_resolver):
@@ -51,5 +51,5 @@ def test_unregister_and_clear():
 
 def test_load_from_dict_imports_function():
     hm = HookManager()
-    hm.load_from_dict({"hooks": {"before": {"resolve": ["hooks.example_hook"]}}})
+    hm.load_from_dict({"hooks": {"before": {"resolve": ["conflux_path_resolver.hooks.example_hook"]}}})
     assert len(hm.list_hooks()["before"]["resolve"]) == 1

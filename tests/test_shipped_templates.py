@@ -3,9 +3,9 @@ import os
 
 import pytest
 
-from exceptions import ParseError, SchemaValidationError
-from resolver import PathResolver
-from template_loader import TemplateLoader
+from conflux_path_resolver.exceptions import ParseError, SchemaValidationError
+from conflux_path_resolver.resolver import PathResolver
+from conflux_path_resolver.template_loader import TemplateLoader
 
 TEMPLATES = os.path.join(os.path.dirname(__file__), "..", "templates")
 QUIET = logging.getLogger("conflux.tests.shipped")
@@ -120,7 +120,7 @@ SHOT_PATH = "dragonfire/sequences/SQ001/SH010/work/comp/SH010_comp_v001.nk"
 
 
 def with_roots(platform):
-    from roots import RootMap
+    from conflux_path_resolver.roots import RootMap
     loader = TemplateLoader([os.path.join(TEMPLATES, n) for n in ("base.yaml", "assets.yaml", "shots.yaml")], logger=QUIET)
     return PathResolver(loader, roots=RootMap.from_file(ROOTS_FILE, platform=platform), logger=QUIET)
 
@@ -141,7 +141,7 @@ def test_shipped_roots_parse_and_translate_across_platforms():
 
 
 def test_shipped_renders_root_is_not_mounted_on_macos():
-    from exceptions import RootMapError
+    from conflux_path_resolver.exceptions import RootMapError
     assert with_roots("linux").roots.local("renders") == "/mnt/renders"
     assert with_roots("windows").roots.local("renders") == "//nas/renders"
     with pytest.raises(RootMapError):
