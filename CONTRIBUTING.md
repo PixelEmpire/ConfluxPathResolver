@@ -1,85 +1,104 @@
+<h1 align="center">Contributing to ConfluxPathResolver</h1>
 
-# Contributing Guidelines
-
-Thank you for considering contributing to this project! We welcome contributions from the community and are excited to collaborate with you. Please follow these guidelines to ensure a smooth contribution process.
+<p align="center">
+  Thank you for considering a contribution. This page covers how to set up the project,<br>
+  what a good change looks like, and how to get it merged.
+</p>
 
 ---
 
-## 🛠️ How to Contribute
+## Contents
 
-1. **Fork the Repository**  
-   Create a fork of the repository to your GitHub account.
+1. [Getting started](#getting-started)
+2. [Making a change](#making-a-change)
+3. [Project conventions](#project-conventions)
+4. [Pull request checklist](#pull-request-checklist)
+5. [Reporting issues](#reporting-issues)
+6. [License](#license)
 
-2. **Clone Your Fork**  
-   Clone your forked repository to your local machine:
+---
+
+## Getting started
+
+Fork the repository on GitHub, then clone your fork and install the project with its test dependencies:
+
+```bash
+git clone https://github.com/your-username/ConfluxPathResolver.git
+cd ConfluxPathResolver
+pip install -e ".[test]"
+```
+
+Run the test suite to confirm everything works before you change anything:
+
+```bash
+pytest
+```
+
+The project needs Python 3.9 or newer. CI runs the tests on Linux and Windows for Python 3.9 to 3.13, so avoid
+anything that only works on one platform. The [README](README.md) explains how the library works, and the
+[project layout](README.md#project-layout) shows where each part lives.
+
+## Making a change
+
+1. **Create a branch** for your work:
    ```bash
-   git clone https://github.com/your-username/repository-name.git
-   ```
-3. **Create a Branch**  
-   Navigate to the cloned repository and create a new branch for your changes:
-   ```bash
-   cd repository-name
    git checkout -b feature/your-feature-name
    ```
-4. **Make Changes**  
-   Make your changes in the codebase. Ensure you follow the project's coding standards and best practices.
-
-   
-5. **Write Tests**  
-    If you are adding new features or fixing bugs, please write tests to cover your changes.
-    Use the existing test structure as a guide.
-
-6. **Run Tests**
-    Run the tests to ensure everything is working correctly:
-    ```bash
-    pytest tests/
-    ```
-7. **Commit Your Changes**  
-   Commit your changes with a clear and descriptive commit message:
+2. **Make your changes**, following the [conventions](#project-conventions) below.
+3. **Write or update tests** for new features and bug fixes.
+4. **Run the tests** and make sure they pass:
+   ```bash
+   pytest
+   ```
+5. **Commit** with a clear, descriptive message:
    ```bash
    git add .
    git commit -m "Add feature: your-feature-name"
    ```
-
-8. **Push Your Changes**  
-   Push your branch to your forked repository:
+6. **Push** the branch to your fork:
    ```bash
    git push origin feature/your-feature-name
    ```
-9. **Create a Pull Request**  
-   Go to the original repository and create a pull request from your branch. Provide a detailed description of your changes and link any related issues.
-10. **Review Process**  
-    Your pull request will be reviewed by the maintainers. They may request changes or provide feedback. Please be responsive to their comments.
+7. **Open a pull request** on GitHub. Describe what changed and why, and link any related issues.
+8. **Respond to review.** The maintainers may ask for changes. Please reply to their comments and push updates to the
+   same branch.
+
+## Project conventions
+
+| Area | Convention |
+|---|---|
+| **Code style** | Follow the style already used in the project and PEP 8. |
+| **Docstrings** | Document public classes, methods and modules. The project uses the `:param name:` / `:return:` / `:raises:` style. |
+| **Tests** | Use pytest. Put tests in `tests/test_*.py`, and reuse the fixtures in `tests/conftest.py` (`write_templates`, `make_resolver`) to build templates from YAML text. Cover both the success path and the error path. |
+| **Errors** | Raise the specific exceptions from `exceptions.py` rather than a bare `Exception`, and add a test for each one. |
+| **Documentation** | The README is the reference documentation. If your change alters behaviour, update the matching section, and check that any example you add actually runs. |
+| **Dependencies** | The library depends only on PyYAML. Please discuss any new runtime dependency in an issue first. |
+
+## Pull request checklist
+
+Before you submit, make sure that:
+
+- [ ] The change is covered by tests, and `pytest` passes locally.
+- [ ] The code follows the project's style and public APIs have docstrings.
+- [ ] The README is updated if behaviour or usage changed.
+- [ ] The pull request description explains the change and links related issues.
+
+## Reporting issues
+
+If you find a bug or want to suggest a feature, please open an issue in the repository. Include as much detail as you
+can:
+
+- The steps to reproduce the problem
+- The behavior you expected
+- The behavior you actually saw
+- Logs, tracebacks or screenshots, if they help
+- Your Python version and operating system
+
+## License
+
+By contributing to this project, you agree that your contributions will be licensed under the same license as the
+project: the MIT License. See [LICENSE](LICENSE).
 
 ---
 
-## 🧪  Code Standards
-Code Style: Follow the coding style used in the project. For Python, adhere to PEP 8.
-Documentation: Document all public methods, classes, and modules using appropriate docstring formats.
-Testing: Ensure all new features and bug fixes are covered by unit tests. Use pytest for testing.
-
-## 🧹 Pull Request Checklist
-Before submitting your pull request, ensure the following:
-
-
-Your code is well-documented.
-Your code adheres to the project's coding standards.
-All tests pass locally.
-New tests have been added for your changes.
-The README or documentation has been updated if necessary.
-
-## 🐛 Reporting Issues
-If you encounter a bug or have a feature request, please open an issue in the repository. Include as much detail as possible, such as:
-
-
-* Steps to reproduce the issue
-* Expected behavior
-* Actual behavior
-* Screenshots or logs (if applicable)
----
-## 📜 License
-
-By contributing to this project, you agree that your contributions will be licensed under the same license as the project.
-
----
-Thank you for contributing! 🎉
+Thank you for contributing!
