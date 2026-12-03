@@ -29,10 +29,8 @@ class TemplateLoader:
             :param logger: Logger instance for debugging.
         """
         # Support both template_file (singular) and template_files (plural)
-        if template_file:
-            self.template_files = [template_file]
-        else:
-            self.template_files = template_files or []
+        files = [template_file] if template_file else list(template_files or [])
+        self.template_files: List[str] = []  # populated with absolute paths as files are loaded
 
         self._templates: Dict[str, Template] = {}
         self._raw_data: Dict[str, dict] = {}
@@ -41,7 +39,7 @@ class TemplateLoader:
         # Use the provided logger or create a default one
         self.logger = logger or self._create_default_logger()
 
-        for file in self.template_files:
+        for file in files:
             self.logger.debug(f"TemplateLoader: Loading template file: {file}")
             self._load_from_file(file)
 
@@ -81,7 +79,7 @@ class TemplateLoader:
             raise TemplateNotFoundError(f"Template file not found: {file_path}")
 
         self.logger.debug(f"Loading template file: {file_path}")
-        with open(file_path, "r") as f:
+        with open(file_path, "r", encoding="utf-8") as f:
             data = yaml.safe_load(f) or {}
 
         for name, entry in data.items():
@@ -131,9 +129,18 @@ class TemplateLoader:
                 "root": parent.root,
                 "tags": parent.tags,
                 "metadata": parent.metadata,
-                "parent": parent.parent
+                "parent": parent.parent,
+                "path_tokens": parent.path_tokens,
+                "schema": parent.schema_spec,
             }
+            # Defaults, metadata and schema are merged (child wins per key); every other field is replaced
+            merged_defaults = {**parent_dict["defaults"], **(data.get("defaults") or {})}
+            merged_schema = {**parent_dict["schema"], **(data.get("schema") or {})}
+            merged_metadata = {**(parent_dict["metadata"] or {}), **(data.get("metadata") or {})}
             parent_dict.update(data)
+            parent_dict["defaults"] = merged_defaults
+            parent_dict["metadata"] = merged_metadata
+            parent_dict["schema"] = merged_schema
             data = parent_dict
 
         return Template(
@@ -144,6 +151,8 @@ class TemplateLoader:
             parent=data.get("parent"),
             tags=data.get("tags"),
             metadata=data.get("metadata"),
+            path_tokens=data.get("path_tokens"),
+            schema=data.get("schema"),
         )
 
     def get(self, name: str) -> Template:

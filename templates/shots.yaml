@@ -3,6 +3,8 @@
 sequence_base:
   parent: base
   pattern: "{root}/{project}/sequences/{sequence}"
+  schema:
+    sequence: {regex: 'SQ\d{3,4}'}
   metadata:
     type: sequence
 
@@ -11,12 +13,17 @@ sequence_base:
 shot_base:
   parent: sequence_base
   pattern: "{root}/{project}/sequences/{sequence}/{shot}"
+  schema:
+    shot: {regex: 'SH\d{3,4}'}
+    task: {enum: [layout, anim, fx, lighting, comp, roto, paint]}
   metadata:
     type: shot
 
 shot_workfile:
   parent: shot_base
   pattern: "{root}/{project}/sequences/{sequence}/{shot}/work/{task}/{shot}_{task}_v{version}.{ext}"
+  schema:
+    ext: {enum: [nk, ma, mb, hip, blend]}
   defaults:
     ext: nk
     version: "001"
@@ -25,6 +32,8 @@ shot_workfile:
 shot_publish:
   parent: shot_base
   pattern: "{root}/{project}/sequences/{sequence}/{shot}/publish/{task}/{shot}_{task}_v{version}.{ext}"
+  schema:
+    ext: {enum: [exr, abc, usd, mov, png, jpg, dpx]}
   defaults:
     ext: exr
     version: "001"
@@ -43,6 +52,9 @@ review_mov:
 render_frames:
   parent: shot_publish
   pattern: "{root}/{project}/sequences/{sequence}/{shot}/render/{task}/{shot}_{task}_v{version}/{shot}_{task}_v{version}.{frame}.{ext}"
+  schema:
+    ext: {enum: [exr, dpx, png, jpg, tif]}
+    frame: {regex: '\d{4,}|#+'}   # a frame number, or a #### placeholder for the whole sequence
   defaults:
     ext: exr
     frame: "####"

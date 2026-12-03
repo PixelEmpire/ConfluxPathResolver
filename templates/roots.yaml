@@ -1,0 +1,22 @@
+# Example roots file. Replace the paths with your studio's storage mounts.
+#
+# A root is a named storage location. Each one lists where it is mounted on every platform
+# ("windows", "linux" and "darwin" for macOS), so one set of templates works on all of them.
+# Use the name wherever a template expects a root:
+#
+#   resolver = PathResolver(loader, roots=RootMap.from_file("templates/roots.yaml"))
+#   resolver.resolve("shot_workfile", {"root": "projects", ...})
+#
+# A value that is not a name in this file (for example "/some/literal/path") is used as is.
+
+roots:
+  projects:
+    windows: "Z:/projects"
+    linux: /mnt/projects
+    darwin: /Volumes/projects
+
+  # A root only needs the platforms it is actually mounted on. This one has no macOS mount,
+  # so resolving it on macOS raises RootMapError instead of producing a wrong path.
+  renders:
+    windows: "//nas/renders"      # a UNC path
+    linux: /mnt/renders

@@ -1,9 +1,15 @@
+# A complete, single-file template set (base + assets + shots + cache).
+# Schemas are inherited and merged per token down the parent chain, so each rule is declared once.
+
 # === Base Templates ===
 
 base:
   pattern: "{root}/{project}"
   defaults:
     root: /mnt/projects
+  schema:
+    project: {regex: '[A-Za-z0-9][A-Za-z0-9_-]*'}
+    version: {regex: '\d{3,}'}   # zero-padded, at least three digits: 001, 012, 1000
   metadata:
     type: base
 
@@ -12,12 +18,18 @@ base:
 asset_base:
   parent: base
   pattern: "{root}/{project}/assets/{asset_type}/{asset_name}"
+  schema:
+    asset_type: {enum: [char, prop, set, env, veh, fx]}
+    asset_name: {regex: '[A-Za-z][A-Za-z0-9_]*'}
+    task:       {enum: [model, rig, texture, lookdev, groom]}
   metadata:
     type: asset
 
 asset_workfile:
   parent: asset_base
   pattern: "{root}/{project}/assets/{asset_type}/{asset_name}/work/{task}/{asset_name}_{task}_v{version}.{ext}"
+  schema:
+    ext: {enum: [ma, mb, blend, hip, ztl]}
   defaults:
     ext: ma
     version: "001"
@@ -26,6 +38,8 @@ asset_workfile:
 asset_publish:
   parent: asset_base
   pattern: "{root}/{project}/assets/{asset_type}/{asset_name}/publish/{task}/{asset_name}_{task}_v{version}.{ext}"
+  schema:
+    ext: {enum: [abc, usd, fbx, obj]}
   defaults:
     ext: abc
     version: "001"
@@ -36,6 +50,8 @@ asset_publish:
 sequence_base:
   parent: base
   pattern: "{root}/{project}/sequences/{sequence}"
+  schema:
+    sequence: {regex: 'SQ\d{3,4}'}
   metadata:
     type: sequence
 
@@ -44,12 +60,17 @@ sequence_base:
 shot_base:
   parent: sequence_base
   pattern: "{root}/{project}/sequences/{sequence}/{shot}"
+  schema:
+    shot: {regex: 'SH\d{3,4}'}
+    task: {enum: [layout, anim, fx, lighting, comp, roto, paint]}
   metadata:
     type: shot
 
 shot_workfile:
   parent: shot_base
   pattern: "{root}/{project}/sequences/{sequence}/{shot}/work/{task}/{shot}_{task}_v{version}.{ext}"
+  schema:
+    ext: {enum: [nk, ma, mb, hip, blend]}
   defaults:
     ext: nk
     version: "001"
@@ -58,6 +79,8 @@ shot_workfile:
 shot_publish:
   parent: shot_base
   pattern: "{root}/{project}/sequences/{sequence}/{shot}/publish/{task}/{shot}_{task}_v{version}.{ext}"
+  schema:
+    ext: {enum: [exr, abc, usd, mov, png, jpg, dpx]}
   defaults:
     ext: exr
     version: "001"
@@ -77,6 +100,9 @@ review_mov:
 render_frames:
   parent: shot_publish
   pattern: "{root}/{project}/sequences/{sequence}/{shot}/render/{task}/{shot}_{task}_v{version}/{shot}.{frame}.{ext}"
+  schema:
+    ext: {enum: [exr, dpx, png, jpg, tif]}
+    frame: {regex: '\d{4,}|#+'}   # a frame number, or a #### placeholder for the whole sequence
   defaults:
     ext: exr
     frame: "####"
@@ -90,4 +116,3 @@ cache_publish:
   defaults:
     ext: abc
   tags: ["cache", "publish"]
-

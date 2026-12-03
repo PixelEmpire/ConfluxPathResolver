@@ -1,12 +1,18 @@
 asset_base:
   parent: base
   pattern: "{root}/{project}/assets/{asset_type}/{asset_name}"
+  schema:
+    asset_type: {enum: [char, prop, set, env, veh, fx]}
+    asset_name: {regex: '[A-Za-z][A-Za-z0-9_]*'}
+    task:       {enum: [model, rig, texture, lookdev, groom]}
   metadata:
     type: asset
 
 asset_workfile:
   parent: asset_base
   pattern: "{root}/{project}/assets/{asset_type}/{asset_name}/work/{task}/{asset_name}_{task}_v{version}.{ext}"
+  schema:
+    ext: {enum: [ma, mb, blend, hip, ztl]}
   defaults:
     ext: ma
     version: "001"
@@ -15,6 +21,8 @@ asset_workfile:
 asset_publish:
   parent: asset_base
   pattern: "{root}/{project}/assets/{asset_type}/{asset_name}/publish/{task}/{asset_name}_{task}_v{version}.{ext}"
+  schema:
+    ext: {enum: [abc, usd, fbx, obj]}
   defaults:
     ext: abc
     version: "001"
