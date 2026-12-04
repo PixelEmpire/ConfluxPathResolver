@@ -9,10 +9,30 @@ description = "Template-driven path resolution for production pipelines"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { file = "LICENSE" }
+authors = [{ name = "Ryan Lloyd" }]
+keywords = ["path", "template", "pipeline", "vfx", "filesystem", "naming"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
 dependencies = ["PyYAML>=5.1"]
 
 [project.optional-dependencies]
 test = ["pytest>=7"]
+
+[project.urls]
+Homepage = "https://github.com/PixelEmpire/ConfluxPathResolver"
+Documentation = "https://github.com/PixelEmpire/ConfluxPathResolver#readme"
+Issues = "https://github.com/PixelEmpire/ConfluxPathResolver/issues"
 
 [project.scripts]
 conflux-resolve = "conflux_path_resolver.cli:main"
